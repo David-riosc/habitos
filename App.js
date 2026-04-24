@@ -1,23 +1,24 @@
-import React, { useState, useEffect, createContext, useContext } from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
 import HomeScreen from './screens/HomeScreen';
 import SettingsScreen from './screens/SettingsScreen';
 
-import { iniciarDB, obtenerPreferencias } from './db/database';
+import {
+  iniciarDB,
+  obtenerPreferencias,
+} from './db/database';
 
+import { ThemeContext } from './context/ThemeContext';
 import { Ionicons } from '@expo/vector-icons';
 
-// 🔹 Crear y exportar el contexto
-export const ThemeContext = createContext();
 const Tab = createBottomTabNavigator();
 
 export default function App() {
-  // 🔹 Estado del tema
   const [theme, setTheme] = useState('light');
+  const [isReady, setIsReady] = useState(false);
 
-  // 🔹 Inicializar DB + cargar preferencias
   useEffect(() => {
     const setup = async () => {
       await iniciarDB();
@@ -26,38 +27,44 @@ export default function App() {
       if (prefs && prefs.theme) {
         setTheme(prefs.theme);
       }
+
+      setIsReady(true);
     };
 
     setup();
   }, []);
+
+  // 🔥 EVITA QUE LA APP CRASHEE
+  if (!isReady) return null;
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme }}>
       <NavigationContainer>
         <Tab.Navigator
           screenOptions={({ route }) => ({
-            // 🎨 Estilo dinámico del tab bar
             tabBarStyle: {
               backgroundColor:
                 theme === 'dark' ? '#1a1a1a' : '#ffffff',
             },
             tabBarActiveTintColor:
               theme === 'dark' ? '#ffffff' : '#000000',
-            tabBarInactiveTintColor:
-              theme === 'dark' ? '#888888' : '#888888',
+            tabBarInactiveTintColor: '#888',
 
-            // 🔹 Íconos
             tabBarIcon: ({ color, size }) => {
               let iconName;
 
               if (route.name === 'Inicio') {
                 iconName = 'home';
-              } else if (route.name === 'Configuración') {
+              } else {
                 iconName = 'settings';
               }
 
               return (
-                <Ionicons name={iconName} size={size} color={color} />
+                <Ionicons
+                  name={iconName}
+                  size={size}
+                  color={color}
+                />
               );
             },
           })}
@@ -72,24 +79,3 @@ export default function App() {
     </ThemeContext.Provider>
   );
 }
-/*
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
-
-export default function App() {
-  return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});*/

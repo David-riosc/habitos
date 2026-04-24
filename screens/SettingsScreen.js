@@ -1,8 +1,15 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, {
+  useState,
+  useEffect,
+  useContext,
+} from 'react';
 import { View, Text, Switch, StyleSheet } from 'react-native';
 
-import { ThemeContext } from '../App';
-import { obtenerPreferencias, guardarPreferencia } from '../db/database';
+import { ThemeContext } from '../context/ThemeContext';
+import {
+  obtenerPreferencias,
+  guardarPreferencia,
+} from '../db/database';
 
 const SettingsScreen = () => {
   const { theme, setTheme } = useContext(ThemeContext);
@@ -11,25 +18,21 @@ const SettingsScreen = () => {
 
   const styles = getStyles(theme);
 
-  //Cargar preferencias al entrar
   useEffect(() => {
-    const loadPreferences = async () => {
-      const result = await obtenerPreferencias();
-
-      if (result && result.theme) {
-        setIsDarkMode(result.theme === 'dark');
+    const load = async () => {
+      const prefs = await obtenerPreferencias();
+      if (prefs) {
+        setIsDarkMode(prefs.theme === 'dark');
       }
     };
 
-    loadPreferences();
+    load();
   }, []);
 
-  //Cambiar tema
-  const handleThemeChange = async (value) => {
+  const handleChange = async (value) => {
     setIsDarkMode(value);
 
     const newTheme = value ? 'dark' : 'light';
-
     setTheme(newTheme);
 
     await guardarPreferencia(newTheme, 1, 'default');
@@ -40,13 +43,10 @@ const SettingsScreen = () => {
       <Text style={styles.title}>Configuración</Text>
 
       <View style={styles.row}>
-        <Text style={styles.text}>Modo Oscuro</Text>
-
+        <Text style={styles.text}>Modo oscuro</Text>
         <Switch
           value={isDarkMode}
-          onValueChange={handleThemeChange}
-          trackColor={{ false: '#767577', true: '#81b0ff' }}
-          thumbColor={isDarkMode ? '#ffffff' : '#f4f3f4'}
+          onValueChange={handleChange}
         />
       </View>
     </View>
@@ -55,27 +55,24 @@ const SettingsScreen = () => {
 
 export default SettingsScreen;
 
-//Estilos dinámicos
 const getStyles = (theme) =>
   StyleSheet.create({
     container: {
       flex: 1,
       padding: 16,
-      backgroundColor: theme === 'dark' ? '#1a1a1a' : '#f5f5f5',
+      backgroundColor:
+        theme === 'dark' ? '#1a1a1a' : '#f5f5f5',
     },
     title: {
       fontSize: 22,
-      fontWeight: 'bold',
       marginBottom: 20,
-      color: theme === 'dark' ? '#ffffff' : '#333333',
+      color: theme === 'dark' ? '#fff' : '#000',
     },
     row: {
       flexDirection: 'row',
       justifyContent: 'space-between',
-      alignItems: 'center',
     },
     text: {
-      fontSize: 16,
-      color: theme === 'dark' ? '#ffffff' : '#333333',
+      color: theme === 'dark' ? '#fff' : '#000',
     },
   });
